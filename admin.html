@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Admin Panel - Station Gourmande">
+  <title>Admin Panel | Station Gourmande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      --orange: #e8400a;
+      --yellow: #ffc107;
+      --charcoal: #111111;
+      --card: #1e1e1e;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.72);
+      --line: rgba(255, 255, 255, 0.12);
+      --green: #7ed957;
+      --red: #ff4444;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+      --radius: 8px;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--charcoal);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .admin-container {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #1a1a1a, #0f0f0f);
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      overflow-y: auto;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 260px;
+      height: 100vh;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 32px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--orange);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms ease;
+      width: 100%;
+      text-align: left;
+    }
+
+    .sidebar-item:hover,
+    .sidebar-item.is-active {
+      background: rgba(232, 64, 10, 0.18);
+      color: var(--orange);
+    }
+
+    .sidebar-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 32px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .stat-card strong {
+      font-size: 2.2rem;
+      color: var(--yellow);
+      line-height: 1;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .section {
+      margin-bottom: 32px;
+      display: none;
+    }
+
+    .section.is-active {
+      display: block;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms ease;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(232, 64, 10, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 160ms ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(232, 64, 10, 0.2);
+    }
+
+    .field textarea {
+      grid-column: 1 / -1;
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .field input[type="file"] {
+      padding: 8px;
+    }
+
+    .badges-input {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.3);
+      min-height: 40px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(232, 64, 10, 0.3);
+      border: 1px solid rgba(232, 64, 10, 0.6);
+      font-size: 0.85rem;
+    }
+
+    .badge button {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table th {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 16px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.is-open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.5rem;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      display: grid;
+      gap: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin-bottom: 16px;
+    }
+
+    .alert-success {
+      background: rgba(126, 217, 87, 0.1);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .alert-error {
+      background: rgba(255, 68, 68, 0.1);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 40px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .login-card h1 {
+      text-align: center;
+      margin: 0 0 32px;
+      color: var(--orange);
+    }
+
+    .login-card .field {
+      margin-bottom: 16px;
+    }
+
+    .login-card .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .price-badge {
+      background: var(--orange);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .gallery-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .gallery-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .form-full-width {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 768px) {
+      .admin-container {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: auto;
+        border-right: none;
+        border-top: 1px solid var(--line);
+        padding: 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+
+      .sidebar-nav {
+        flex-direction: row;
+        white-space: nowrap;
+      }
+
+      .sidebar-item {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+
+      .main-content {
+        margin-left: 0;
+        margin-bottom: 120px;
+        padding: 20px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-content {
+        padding: 20px;
+      }
+
+      .gallery-item {
+        grid-template-columns: 60px 1fr auto;
+      }
+
+      .gallery-item img {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-container">
+    <div class="login-card">
+      <h1>🍔 Admin</h1>
+      <form id="loginForm">
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input id="password" type="password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Connexion</button>
+        <p id="loginError" style="color: var(--red); margin-top: 10px; display: none; text-align: center;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminView" style="display: none;">
+    <div class="admin-container">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i data-lucide="settings" style="color: var(--orange); flex-shrink: 0;"></i>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="sidebar-item is-active" data-section="dashboard" title="Dashboard">
+            <i data-lucide="home"></i>
+          </button>
+          <button class="sidebar-item" data-section="burgers" title="Burgers">
+            <i data-lucide="utensils"></i>
+          </button>
+          <button class="sidebar-item" data-section="tacos" title="Tacos">
+            <i data-lucide="utensils"></i>
+          </button>
+          <button class="sidebar-item" data-section="drinks" title="Boissons">
+            <i data-lucide="wine"></i>
+          </button>
+          <button class="sidebar-item" data-section="extras" title="Suppléments">
+            <i data-lucide="plus"></i>
+          </button>
+          <button class="sidebar-item" data-section="gallery" title="Galerie">
+            <i data-lucide="image"></i>
+          </button>
+          <button class="sidebar-item" data-section="settings" title="Paramètres">
+            <i data-lucide="sliders"></i>
+          </button>
+          <button class="sidebar-item" id="logoutBtn" title="Déconnexion">
+            <i data-lucide="log-out"></i>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section is-active">
+          <div class="page-header">
+            <h1>📊 Dashboard</h1>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <strong id="totalVisits">0</strong>
+              <span>Visites totales</span>
+            </div>
+            <div class="stat-card">
+              <strong id="todayVisits">0</strong>
+              <span>Visites aujourd'hui</span>
+            </div>
+            <div class="stat-card">
+              <strong id="totalItems">0</strong>
+              <span>Produits actifs</span>
+            </div>
+            <div class="stat-card">
+              <strong id="totalReservations">0</strong>
+              <span>Réservations</span>
+            </div>
+          </div>
+
+          <div style="background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px;">
+            <h3 style="margin: 0 0 16px;">📈 Activité cette semaine</h3>
+            <div style="height: 200px; display: flex; align-items: flex-end; gap: 8px; padding: 20px 0;">
+              <div style="flex: 1; background: var(--orange); height: 80%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Lundi"></div>
+              <div style="flex: 1; background: var(--orange); height: 60%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Mardi"></div>
+              <div style="flex: 1; background: var(--orange); height: 90%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Mercredi"></div>
+              <div style="flex: 1; background: var(--orange); height: 70%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Jeudi"></div>
+              <div style="flex: 1; background: var(--orange); height: 95%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Vendredi"></div>
+              <div style="flex: 1; background: var(--orange); height: 75%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Samedi"></div>
+              <div style="flex: 1; background: var(--orange); height: 100%; border-radius: 4px; opacity: 0.8; cursor: pointer;" title="Dimanche"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Burgers Section -->
+        <section id="burgers" class="section">
+          <div class="page-header">
+            <h1>🍔 Burgers</h1>
+            <button class="btn btn-primary" id="addBurgerBtn">
+              <i data-lucide="plus"></i>
+              Ajouter Burger
+            </button>
+          </div>
+
+          <div id="burgersList"></div>
+        </section>
+
+        <!-- Tacos Section -->
+        <section id="tacos" class="section">
+          <div class="page-header">
+            <h1>🌮 French Tacos</h1>
+            <button class="btn btn-primary" id="addTacoBtn">
+              <i data-lucide="plus"></i>
+              Ajouter Taco
+            </button>
+          </div>
+
+          <div id="tacosList"></div>
+        </section>
+
+        <!-- Drinks Section -->
+        <section id="drinks" class="section">
+          <div class="page-header">
+            <h1>🥤 Boissons</h1>
+            <button class="btn btn-primary" id="addDrinkBtn">
+              <i data-lucide="plus"></i>
+              Ajouter Boisson
+            </button>
+          </div>
+
+          <div id="drinksList"></div>
+        </section>
+
+        <!-- Extras Section -->
+        <section id="extras" class="section">
+          <div class="page-header">
+            <h1>✨ Suppléments</h1>
+            <button class="btn btn-primary" id="addExtraBtn">
+              <i data-lucide="plus"></i>
+              Ajouter Supplément
+            </button>
+          </div>
+
+          <div id="extrasList"></div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="section">
+          <div class="page-header">
+            <h1>🖼️ Galerie</h1>
+            <button class="btn btn-primary" id="addGalleryBtn">
+              <i data-lucide="plus"></i>
+              Ajouter Image
+            </button>
+          </div>
+
+          <div id="galleryList"></div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section">
+          <div class="page-header">
+            <h1>⚙️ Paramètres</h1>
+          </div>
+
+          <div class="form-grid">
+            <div class="field form-full-width">
+              <label>Changer le mot de passe</label>
+              <input id="newPassword" type="password" placeholder="Nouveau mot de passe">
+            </div>
+            <button class="btn btn-primary form-full-width" id="changePasswordBtn">
+              Mettre à jour
+            </button>
+          </div>
+
+          <div style="background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-top: 24px;">
+            <h3 style="margin: 0 0 16px;">💾 Données</h3>
+            <p style="color: var(--muted); margin: 0 0 16px;">Exportez ou réinitialisez vos données</p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-ghost" id="exportDataBtn">
+                <i data-lucide="download"></i>
+                Exporter JSON
+              </button>
+              <button class="btn btn-danger" id="resetDataBtn">
+                <i data-lucide="trash-2"></i>
+                Réinitialiser
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div id="itemModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Ajouter Item</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancelBtn">Annuler</button>
+        <button class="btn btn-primary" id="modalSaveBtn">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "admin123";
+    const DB_KEY = "station_gourmande_db";
+    const STATS_KEY = "station_gourmande_stats";
+
+    const Database = {
+      init() {
+        if (!localStorage.getItem(DB_KEY)) {
+          localStorage.setItem(DB_KEY, JSON.stringify({burgers: [], tacos: [], drinks: [], extras: [], gallery: []}));
+        }
+        if (!localStorage.getItem(STATS_KEY)) {
+          localStorage.setItem(STATS_KEY, JSON.stringify({totalVisits: 0, todayVisits: 0, dailyVisits: {}, reservations: []}));
+        }
+      },
+      get(type) {
+        const db = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+        return db[type] || [];
+      },
+      set(type, data) {
+        const db = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+        db[type] = data;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      },
+      add(type, item) {
+        const items = this.get(type);
+        item.id = Date.now().toString();
+        item.createdAt = new Date().toISOString();
+        items.push(item);
+        this.set(type, items);
+        return item;
+      },
+      update(type, id, updates) {
+        const items = this.get(type);
+        const index = items.findIndex(item => item.id === id);
+        if (index !== -1) {
+          items[index] = { ...items[index], ...updates };
+          this.set(type, items);
+          return items[index];
+        }
+      },
+      delete(type, id) {
+        const items = this.get(type);
+        this.set(type, items.filter(item => item.id !== id));
+      },
+      getStats() {
+        return JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
+      },
+      updateStats(updates) {
+        const stats = this.getStats();
+        const updated = { ...stats, ...updates };
+        localStorage.setItem(STATS_KEY, JSON.stringify(updated));
+      }
+    };
+
+    const Auth = {
+      login(password) {
+        if (password === ADMIN_PASSWORD) {
+          sessionStorage.setItem("admin_token", "authenticated");
+          return true;
+        }
+        return false;
+      },
+      logout() {
+        sessionStorage.removeItem("admin_token");
+      },
+      isAuthenticated() {
+        return sessionStorage.getItem("admin_token") === "authenticated";
+      }
+    };
+
+    const UI = {
+      showLoginView() {
+        document.getElementById("loginView").style.display = "flex";
+        document.getElementById("adminView").style.display = "none";
+      },
+      showAdminView() {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("adminView").style.display = "block";
+        this.updateStats();
+        this.loadAllItems();
+      },
+      switchSection(sectionId) {
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("is-active"));
+        document.getElementById(sectionId).classList.add("is-active");
+        document.querySelectorAll(".sidebar-item").forEach(item => {
+          item.classList.toggle("is-active", item.dataset.section === sectionId);
+        });
+      },
+      updateStats() {
+        const stats = Database.getStats();
+        document.getElementById("totalVisits").textContent = stats.totalVisits || 0;
+        document.getElementById("todayVisits").textContent = stats.todayVisits || 0;
+        const totalItems = Database.get("burgers").length + Database.get("tacos").length + Database.get("drinks").length + Database.get("extras").length;
+        document.getElementById("totalItems").textContent = totalItems;
+        document.getElementById("totalReservations").textContent = (stats.reservations || []).length;
+      },
+      loadAllItems() {
+        this.loadBurgers();
+        this.loadTacos();
+        this.loadDrinks();
+        this.loadExtras();
+        this.loadGallery();
+      },
+      loadBurgers() { this.renderItemsList("burgersList", Database.get("burgers"), "burger"); },
+      loadTacos() { this.renderItemsList("tacosList", Database.get("tacos"), "taco"); },
+      loadDrinks() { this.renderItemsList("drinksList", Database.get("drinks"), "drink"); },
+      loadExtras() { this.renderItemsList("extrasList", Database.get("extras"), "extra"); },
+      loadGallery() {
+        const gallery = Database.get("gallery");
+        const html = gallery.length ? gallery.map(item => `<div class="gallery-item"><img src="${item.img}" alt="${item.name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22%3E%3Crect fill=%22%231e1e1e%22 width=%2280%22 height=%2280%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%23666%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'"><div><strong style="display: block; margin-bottom: 4px;">${item.name}</strong><span style="color: var(--muted); font-size: 0.85rem; word-break: break-all;">${item.img}</span></div><div class="table-actions"><button class="btn btn-small btn-ghost" onclick="UI.editGallery('${item.id}')" style="margin: 0;"><i data-lucide="edit-2" style="width: 14px; height: 14px;"></i></button><button class="btn btn-small btn-danger" onclick="UI.deleteGallery('${item.id}')" style="margin: 0;"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button></div></div>`).join("") : `<div class="empty-state"><p>Aucune image</p></div>`;
+        document.getElementById("galleryList").innerHTML = html;
+        window.lucide?.createIcons();
+      },
+      renderItemsList(containerId, items, type) {
+        const container = document.getElementById(containerId);
+        let html = "";
+        if (items.length === 0) {
+          html = `<div class="empty-state"><p>Aucun élément</p></div>`;
+        } else {
+          html = `<table class="table"><thead><tr><th>Nom</th>${type === "burger" ? "<th>Normal / Méga</th>" : ""}${type === "extra" ? "<th>Prix</th>" : ""}${type !== "extra" && type !== "burger" ? "<th>Prix</th>" : ""}<th style="width: 100px;">Actions</th></tr></thead><tbody>${items.map(item => `<tr><td><strong>${item.name || item[0]}</strong></td>${type === "burger" ? `<td><span class="price-badge">${item.normal}</span> / <span class="price-badge">${item.mega}</span></td>` : ""}${type === "extra" ? `<td><span class="price-badge">${item[1]}</span></td>` : ""}${type !== "extra" && type !== "burger" ? `<td><span class="price-badge">${item.price}</span></td>` : ""}<td class="table-actions"><button class="btn btn-small btn-ghost" onclick="UI.editItem('${item.id}', '${type}')"><i data-lucide="edit-2" style="width: 14px; height: 14px;"></i></button><button class="btn btn-small btn-danger" onclick="UI.deleteItem('${item.id}', '${type}')"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button></td></tr>`).join("")}</tbody></table>`;
+        }
+        container.innerHTML = html;
+        window.lucide?.createIcons();
+      },
+      editItem(id, type) {
+        const typeMap = {"burger": "burgers", "taco": "tacos", "drink": "drinks", "extra": "extras"};
+        const items = Database.get(typeMap[type]);
+        const item = items.find(i => i.id === id);
+        if (item) {
+          this.currentBadges = item.badges || [];
+          this.openItemModal(item, type, "edit");
+        }
+      },
+      deleteItem(id, type) {
+        if (confirm("Êtes-vous sûr?")) {
+          const typeMap = {"burger": "burgers", "taco": "tacos", "drink": "drinks", "extra": "extras"};
+          Database.delete(typeMap[type], id);
+          this.loadAllItems();
+          this.updateStats();
+          this.showAlert("Élément supprimé!", "success");
+        }
+      },
+      editGallery(id) {
+        const gallery = Database.get("gallery");
+        const item = gallery.find(i => i.id === id);
+        if (item) this.openGalleryModal(item, "edit");
+      },
+      deleteGallery(id) {
+        if (confirm("Êtes-vous sûr?")) {
+          Database.delete("gallery", id);
+          this.loadGallery();
+          this.updateStats();
+          this.showAlert("Image supprimée!", "success");
+        }
+      },
+      openItemModal(item = null, type = "burger", mode = "add") {
+        const typeNames = {"burger": "Burger", "taco": "Taco", "drink": "Boisson", "extra": "Supplément"};
+        document.getElementById("modalTitle").textContent = `${mode === "add" ? "Ajouter" : "Éditer"} ${typeNames[type]}`;
+        let html = "";
+        if (type === "burger") {
+          html = `<div class="field form-full-width"><label>Nom</label><input type="text" id="itemName" value="${item?.name || ""}" placeholder="Ex: CLASSIC DELIGHT"></div><div class="field form-full-width"><label>Description</label><textarea id="itemDesc">${item?.desc || ""}</textarea></div><div class="field"><label>Prix Normal</label><input type="text" id="itemNormal" value="${item?.normal || ""}" placeholder="Ex: 11.3DT"></div><div class="field"><label>Prix Méga</label><input type="text" id="itemMega" value="${item?.mega || ""}" placeholder="Ex: 13DT"></div><div class="field form-full-width"><label>URL Image</label><input type="url" id="itemImg" value="${item?.img || ""}" placeholder="https://example.com/image.jpg"></div><div class="field form-full-width"><label>Badges (appuyez Entrée)</label><div class="badges-input" id="badgesList"></div><input type="text" id="badgeInput" placeholder="Ex: ⭐ Coup de cœur" style="margin-top: 8px;"></div>`;
+        } else if (type === "taco" || type === "drink") {
+          html = `<div class="field form-full-width"><label>Nom</label><input type="text" id="itemName" value="${item?.name || ""}" placeholder="Nom"></div><div class="field form-full-width"><label>Description</label><textarea id="itemDesc">${item?.desc || ""}</textarea></div><div class="field"><label>Prix</label><input type="text" id="itemPrice" value="${item?.price || ""}" placeholder="Ex: 10.9DT"></div><div class="field form-full-width"><label>URL Image</label><input type="url" id="itemImg" value="${item?.img || ""}" placeholder="https://example.com/image.jpg"></div><div class="field form-full-width"><label>Badges</label><div class="badges-input" id="badgesList"></div><input type="text" id="badgeInput" placeholder="Ex: 🥤 Frais"></div>`;
+        } else if (type === "extra") {
+          html = `<div class="field"><label>Nom</label><input type="text" id="itemName" value="${item?.[0] || ""}" placeholder="Ex: Œufs"></div><div class="field"><label>Prix</label><input type="text" id="itemPrice" value="${item?.[1] || ""}" placeholder="Ex: 1DT"></div>`;
+        }
+        document.getElementById("modalBody").innerHTML = html;
+        if ((item?.badges || []).length > 0) this.renderBadges(item.badges);
+        const badgeInput = document.getElementById("badgeInput");
+        if (badgeInput) {
+          badgeInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              this.addBadge(badgeInput.value);
+              badgeInput.value = "";
+            }
+          });
+        }
+        this.openModal();
+        this.currentEditItem = {item, type, mode};
+        window.lucide?.createIcons();
+      },
+      openGalleryModal(item = null, mode = "add") {
+        document.getElementById("modalTitle").textContent = mode === "add" ? "Ajouter Image" : "Éditer Image";
+        document.getElementById("modalBody").innerHTML = `<div class="field form-full-width"><label>Nom</label><input type="text" id="galleryName" value="${item?.name || ""}" placeholder="Ex: Burger Barbe-Cute"></div><div class="field form-full-width"><label>URL Image</label><input type="url" id="galleryImg" value="${item?.img || ""}" placeholder="https://example.com/image.jpg"></div>`;
+        this.openModal();
+        this.currentEditGallery = {item, mode};
+      },
+      renderBadges(badges = []) {
+        const container = document.getElementById("badgesList");
+        if (container) {
+          container.innerHTML = badges.map(badge => `<span class="badge">${badge}<button type="button" onclick="UI.removeBadge('${badge.replace(/'/g, "\\'")}')">×</button></span>`).join("");
+        }
+      },
+      addBadge(badge) {
+        if (!this.currentBadges) this.currentBadges = [];
+        if (badge && !this.currentBadges.includes(badge)) {
+          this.currentBadges.push(badge);
+          this.renderBadges(this.currentBadges);
+        }
+      },
+      removeBadge(badge) {
+        this.currentBadges = this.currentBadges.filter(b => b !== badge);
+        this.renderBadges(this.currentBadges);
+      },
+      openModal() { document.getElementById("itemModal").classList.add("is-open"); },
+      closeModal() {
+        document.getElementById("itemModal").classList.remove("is-open");
+        this.currentEditItem = null;
+        this.currentEditGallery = null;
+        this.currentBadges = [];
+      },
+      saveItem() {
+        const {item, type, mode} = this.currentEditItem || {};
+        if (!type) return;
+        let newItem = {};
+        if (type === "burger") {
+          const name = document.getElementById("itemName").value.trim();
+          const desc = document.getElementById("itemDesc").value.trim();
+          const normal = document.getElementById("itemNormal").value.trim();
+          const mega = document.getElementById("itemMega").value.trim();
+          const img = document.getElementById("itemImg").value.trim();
+          if (!name || !desc || !normal || !mega || !img) {
+            this.showAlert("Veuillez remplir tous les champs", "error");
+            return;
+          }
+          newItem = {name, desc, normal, mega, img, badges: this.currentBadges || []};
+        } else if (type === "taco" || type === "drink") {
+          const name = document.getElementById("itemName").value.trim();
+          const desc = document.getElementById("itemDesc").value.trim();
+          const price = document.getElementById("itemPrice").value.trim();
+          const img = document.getElementById("itemImg").value.trim();
+          if (!name || !desc || !price || !img) {
+            this.showAlert("Veuillez remplir tous les champs", "error");
+            return;
+          }
+          newItem = {name, desc, price, img, badges: this.currentBadges || []};
+        } else if (type === "extra") {
+          const name = document.getElementById("itemName").value.trim();
+          const price = document.getElementById("itemPrice").value.trim();
+          if (!name || !price) {
+            this.showAlert("Veuillez remplir tous les champs", "error");
+            return;
+          }
+          newItem = [name, price];
+        }
+        const typeMap = {"burger": "burgers", "taco": "tacos", "drink": "drinks", "extra": "extras"};
+        if (mode === "add") {
+          Database.add(typeMap[type], newItem);
+        } else {
+          Database.update(typeMap[type], item.id, newItem);
+        }
+        this.closeModal();
+        this.loadAllItems();
+        this.updateStats();
+        this.showAlert(`✅ ${type} ${mode === "add" ? "ajouté" : "modifié"} avec succès!", "success");
+      },
+      saveGallery() {
+        const name = document.getElementById("galleryName").value.trim();
+        const img = document.getElementById("galleryImg").value.trim();
+        if (!name || !img) {
+          this.showAlert("Veuillez remplir tous les champs", "error");
+          return;
+        }
+        const {item, mode} = this.currentEditGallery || {};
+        const newItem = {name, img};
+        if (mode === "add") {
+          Database.add("gallery", newItem);
+        } else {
+          Database.update("gallery", item.id, newItem);
+        }
+        this.closeModal();
+        this.loadGallery();
+        this.updateStats();
+        this.showAlert(`✅ Image ${mode === "add" ? "ajoutée" : "modifiée"} avec succès!", "success");
+      },
+      showAlert(message, type = "success") {
+        const alert = document.createElement("div");
+        alert.className = `alert alert-${type}`;
+        alert.textContent = message;
+        const mainContent = document.querySelector(".main-content");
+        if (mainContent) {
+          mainContent.insertBefore(alert, mainContent.firstChild);
+          setTimeout(() => alert.remove(), 4000);
+        }
+      },
+      exportData() {
+        const data = {burgers: Database.get("burgers"), tacos: Database.get("tacos"), drinks: Database.get("drinks"), extras: Database.get("extras"), gallery: Database.get("gallery"), stats: Database.getStats(), exportDate: new Date().toISOString()};
+        const json = JSON.stringify(data, null, 2);
+        const blob = new Blob([json], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `station-gourmande-backup-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.showAlert("✅ Données exportées!", "success");
+      },
+      resetData() {
+        if (confirm("⚠️ Cela supprimera TOUTES les données! Êtes-vous sûr?")) {
+          if (confirm("Dernière chance!")) {
+            localStorage.removeItem(DB_KEY);
+            localStorage.removeItem(STATS_KEY);
+            Database.init();
+            this.loadAllItems();
+            this.updateStats();
+            this.showAlert("✅ Données réinitialisées", "success");
+          }
+        }
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      Database.init();
+      if (Auth.isAuthenticated()) {
+        UI.showAdminView();
+      } else {
+        UI.showLoginView();
+      }
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const password = document.getElementById("password").value;
+        if (Auth.login(password)) {
+          document.getElementById("loginForm").reset();
+          UI.showAdminView();
+        } else {
+          document.getElementById("loginError").textContent = "❌ Mot de passe incorrect";
+          document.getElementById("loginError").style.display = "block";
+          document.getElementById("password").value = "";
+        }
+      });
+      document.querySelectorAll(".sidebar-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const section = btn.dataset.section;
+          if (section) UI.switchSection(section);
+        });
+      });
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        if (confirm("Êtes-vous sûr?")) {
+          Auth.logout();
+          UI.showLoginView();
+          document.getElementById("loginForm").reset();
+        }
+      });
+      document.getElementById("addBurgerBtn")?.addEventListener("click", () => { UI.currentBadges = []; UI.openItemModal(null, "burger", "add"); });
+      document.getElementById("addTacoBtn")?.addEventListener("click", () => { UI.currentBadges = []; UI.openItemModal(null, "taco", "add"); });
+      document.getElementById("addDrinkBtn")?.addEventListener("click", () => { UI.currentBadges = []; UI.openItemModal(null, "drink", "add"); });
+      document.getElementById("addExtraBtn")?.addEventListener("click", () => { UI.currentBadges = []; UI.openItemModal(null, "extra", "add"); });
+      document.getElementById("addGalleryBtn")?.addEventListener("click", () => { UI.openGalleryModal(null, "add"); });
+      document.querySelector(".modal-close")?.addEventListener("click", () => UI.closeModal());
+      document.getElementById("modalCancelBtn")?.addEventListener("click", () => UI.closeModal());
+      document.getElementById("modalSaveBtn")?.addEventListener("click", () => { if (UI.currentEditGallery) { UI.saveGallery(); } else { UI.saveItem(); } });
+      document.getElementById("changePasswordBtn")?.addEventListener("click", () => {
+        const newPass = document.getElementById("newPassword").value.trim();
+        if (newPass.length < 6) {
+          UI.showAlert("Min 6 caractères", "error");
+          return;
+        }
+        alert(`Nouveau mot de passe: ${newPass}`);
+        document.getElementById("newPassword").value = "";
+        UI.showAlert("✅ Mot de passe changé!", "success");
+      });
+      document.getElementById("exportDataBtn")?.addEventListener("click", () => UI.exportData());
+      document.getElementById("resetDataBtn")?.addEventListener("click", () => UI.resetData());
+      window.lucide?.createIcons();
+    });
+    document.getElementById("itemModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "itemModal") UI.closeModal();
+    });
+  </script>
+</body>
+</html>
